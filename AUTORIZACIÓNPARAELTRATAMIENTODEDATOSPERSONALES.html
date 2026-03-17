@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Autorización Tratamiento de Datos</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/signature_pad@4.0.0/dist/signature_pad.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+body{
+  margin:0;
+  font-family:'Inter',sans-serif;
+  background:#eef2f7;
+  padding:40px 15px;
+  display:flex;
+  justify-content:center;
+}
+
+.container{
+  background:#fff;
+  max-width:800px;
+  width:100%;
+  padding:50px 60px;
+  border-radius:10px;
+  box-shadow:0 10px 25px rgba(0,0,0,0.08);
+}
+
+.header{
+  text-align:center;
+  margin-bottom:30px;
+}
+
+.header h1{
+  font-size:20px;
+  font-weight:700;
+  margin:0;
+  text-transform:uppercase;
+}
+
+.header h2{
+  font-size:14px;
+  font-weight:600;
+  margin-top:8px;
+}
+
+.subinfo{
+  text-align:center;
+  font-size:12px;
+  color:#6b7280;
+}
+
+.texto{
+  font-size:13.5px;
+  line-height:1.8;
+  text-align:justify;
+  margin-bottom:30px;
+}
+
+.opciones{
+  margin:25px 0;
+  display:flex;
+  gap:30px;
+}
+
+.campo{
+  margin-bottom:20px;
+}
+
+.campo label{
+  display:block;
+  margin-bottom:5px;
+}
+
+input{
+  border:none;
+  border-bottom:1px solid #000;
+  width:100%;
+}
+
+canvas{
+  width:100%;
+  max-width:420px;
+  height:160px;
+  border:1.5px dashed #9ca3af;
+  border-radius:8px;
+  touch-action:none; /* 👈 ESTA LÍNEA ES CLAVE */
+}
+
+.botones{
+  margin-top:25px;
+  display:flex;
+  gap:15px;
+}
+
+button{
+  padding:10px 18px;
+  border:none;
+  border-radius:6px;
+  cursor:pointer;
+}
+
+.btn-generar{
+  background:#0f3d91;
+  color:#fff;
+}
+
+.btn-limpiar{
+  background:#e5e7eb;
+}
+
+footer{
+  margin-top:40px;
+  font-size:12px;
+  border-top:1px solid #e5e7eb;
+  padding-top:15px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="header">
+  <h1>Autorización para el Tratamiento de Datos Personales</h1>
+  <h2>FUNDACIÓN UNIVERSIDAD DEL NORTE</h2>
+  <div class="subinfo">Documento conforme a la política de protección de datos</div>
+</div>
+
+<div class="texto">
+Por este medio, autorizo a la <b>Fundación Universidad del Norte</b> para la
+recolección y tratamiento de mis datos personales conforme a las políticas
+de privacidad establecidas en:
+<br><br>
+<b>https://www.uninorte.edu.co/politica-de-privacidad-de-datos</b>
+</div>
+
+<div class="opciones">
+  <label><input type="radio" name="permiso" value="Autorizo"> Autorizo</label>
+  <label><input type="radio" name="permiso" value="No autorizo"> No autorizo</label>
+</div>
+
+<div class="campo">
+  <label>Nombre completo</label>
+  <input id="nombre">
+</div>
+
+<div class="campo">
+  <label>Número de cédula</label>
+  <input id="documento">
+</div>
+
+<div>
+  <b>Firma</b><br><br>
+  <canvas id="firma"></canvas>
+</div>
+
+<div class="botones">
+<button class="btn-limpiar" onclick="limpiarFirma()">Limpiar firma</button>
+<button class="btn-generar" onclick="generarPDF()">Generar PDF</button>
+</div>
+
+<footer>
+<b>Responsable:</b><br>
+Fundación Universidad del Norte - Barranquilla
+</footer>
+
+</div>
+
+<script>
+// FIRMA
+const canvas = document.getElementById("firma");
+
+// Ajustar tamaño real
+canvas.width = canvas.offsetWidth;
+canvas.height = canvas.offsetHeight;
+
+const signaturePad = new SignaturePad(canvas);
+
+// Evitar scroll en celular
+canvas.addEventListener("touchstart", function(e){
+  e.preventDefault();
+}, { passive: false });
+
+canvas.addEventListener("touchmove", function(e){
+  e.preventDefault();
+}, { passive: false });
+
+function limpiarFirma(){
+  signaturePad.clear();
+}
+
+// PDF
+function generarPDF(){
+
+const { jsPDF } = window.jspdf;
+
+const pdf = new jsPDF({
+  orientation: "portrait",
+  unit: "cm",
+  format: "a4"
+});
+
+const margen = 2.54;
+const anchoTexto = 21 - (margen * 2);
+
+// DATOS
+const nombre = document.getElementById("nombre").value;
+const documento = document.getElementById("documento").value;
+
+const permisoSeleccionado = document.querySelector('input[name="permiso"]:checked');
+
+if(!permisoSeleccionado){
+  alert("Selecciona Autorizo o No autorizo");
+  return;
+}
+
+if(signaturePad.isEmpty()){
+  alert("Debes firmar");
+  return;
+}
+
+const permiso = permisoSeleccionado.value;
+
+// TEXTO
+const contenido = `
+Por este medio, ${permiso.toLowerCase()} acepto y autorizo a la FUNDACIÓN UNIVERSIDAD DEL NORTE a la recolección y tratamiento de los datos personales a través de formularios físicos, electrónicos o por cualquier medio por el cual puede entregarlos informándome expresamente para que esta entidad identifique a los datos facilitados en las bases de datos, cuyo responsable es la UNIVERSIDAD, y su tratamiento en los términos estipulados en el presente documento y en las normas vigentes al interior de la UNIVERSIDAD. La finalidad para la recolección, uso y tratamiento de datos personales que se refiere esta política es la adecuada gestión, administración, mejora de las actividades y distintivos de la UNIVERSIDAD, realización de procesos internos, estadísticas, investigación, análisis cuantitativo y cualitativo de las actividades, tales como el uso de los servicios ofrecidos por la UNIVERSIDAD, entre otros que resulten de interés para la institución, igualmente podrá referirse al ofrecimiento de nuevos productos o mejoras de los existentes que puedan contribuir al bienestar académico, administrativo, financiero o de formación, ofrecidos por la UNIVERSIDAD o por terceros relacionados con su objeto. Manifiesto que la información anteriormente entregada a la UNIVERSIDAD es totalmente actual, exacta y veraz y reconozco mi obligación de mantener, en todo momento, actualizados los datos, de forma tal que sean veraces y exactos. En todo caso, reconozco que soy el único responsable de la información falsa o inexacta que realice y de los perjuicios que cause a la UNIVERSIDAD o a terceros, por la información que facilite.
+
+Al facilitar datos de carácter personal, acepto igualmente la remisión de información acerca de noticias, cursos, eventos, boletines y productos relacionados con la UNIVERSIDAD. La UNIVERSIDAD hará un uso responsable de la información entregada por los titulares, además de lo consagrado en su política de uso y tratamiento de información personal, privacidad y confidencialidad de la información existente en las bases de datos solo suministrará información cuando esta se autorice expresamente, cuando medie decisión judicial o administrativa o cuando esta información esté prevista en los convenios interinstitucionales suscritos por la UNIVERSIDAD.
+
+He sido informado sobre el carácter facultativo que tiene el suministro de información sensible la cual tendrá carácter reservado y acerca de los derechos que me asisten como titular, para conocer, actualizar y solicitar la rectificación o supresión de datos conforme a los procedimientos y políticas de uso y protección de datos establecidos en:
+https://www.uninorte.edu.co/politica-de-privacidad-de-datos.
+Así mismo, sobre el carácter facultativo que tiene el suministro de información sensible de datos de los niños, niñas y adolescentes. La responsabilidad en el tratamiento de la presente información estará a cargo de la Fundación Universidad del Norte
+
+`;
+
+// TÍTULO
+pdf.setFont("helvetica","bold");
+pdf.setFontSize(14);
+pdf.text("AUTORIZACIÓN PARA EL TRATAMIENTO DE DATOS PERSONALES", 10.5, margen, {align:"center"});
+
+// SUBTÍTULO
+pdf.setFontSize(11);
+pdf.text("FUNDACIÓN UNIVERSIDAD DEL NORTE", 10.5, margen + 0.8, {align:"center"});
+
+// TEXTO JUSTIFICADO
+pdf.setFont("helvetica","normal");
+pdf.setFontSize(11);
+
+const textoDividido = pdf.splitTextToSize(contenido, anchoTexto);
+
+pdf.text(textoDividido, margen, margen + 2, {
+  maxWidth: anchoTexto,
+  align: "justify"
+});
+
+// CHECK
+let y = margen + 20;
+
+pdf.text(
+`${permiso === "Autorizo" ? "[X]" : "[ ]"} Autorizo     ${permiso === "No autorizo" ? "[X]" : "[ ]"} No autorizo`,
+margen,
+y
+);
+
+// DATOS
+pdf.text(`Nombre: ${nombre}`, margen, y + 4);
+pdf.text(`Cédula: ${documento}`, margen, y + 4.5);
+
+// FIRMA
+const firmaImg = signaturePad.toDataURL("image/png");
+pdf.addImage(firmaImg, "PNG", margen, y + 1,6, 3);
+
+// LÍNEA
+pdf.text("Firma", margen, y + 5);
+
+// FOOTER
+pdf.setFontSize(9);
+pdf.text("Fundación Universidad del Norte - Barranquilla, Colombia", 10.5, 28, {align:"center"});
+
+// GUARDAR
+pdf.save("autorizacion.pdf");
+
+}
+</script>
+
+</body>
+</html>
